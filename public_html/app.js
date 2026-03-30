@@ -80,6 +80,7 @@
             var box = document.createElement('div');
             box.className = 'letter-box';
             box.dataset.index = i;
+            box.setAttribute('aria-hidden', 'true');
 
             if (c.ch === ' ')       box.classList.add('space');
             else if (c.guessed)   { box.classList.add('correct');  box.textContent = c.ch; }
@@ -94,6 +95,8 @@
         var left = countUnrevealed();
         var now = total ? (left / total) * 100 : 0;
         var next = total ? Math.max(0, (left - 1) / total) * 100 : 0;
+
+        dom.timerBar.parentElement.setAttribute('aria-valuenow', Math.round(next));
 
         dom.timerBar.classList.add('no-transition');
         dom.timerBar.style.width = now + '%';

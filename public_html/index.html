@@ -26,7 +26,7 @@
     <nav class="theme-nav border-b px-4 py-3 flex items-center justify-between shrink-0 shadow-sm">
         <h1 class="text-xl font-bold theme-text-primary tracking-wide">Quizowa gra</h1>
         <div class="flex items-center gap-3">
-            <button id="themeToggle" class="theme-toggle" title="Zmień motyw">&#9790;</button>
+            <button id="themeToggle" class="theme-toggle" title="Zmień motyw" aria-label="Zmień motyw" aria-pressed="false">&#9790;</button>
             <a href="https://app.simpleircclient.com/?server=pirc.pl&channel=#quizowagra"
                target="_blank" rel="noopener noreferrer"
                class="text-sm bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition">
@@ -36,23 +36,23 @@
     </nav>
 
     <!-- Loading -->
-    <div id="loading" class="flex-1 flex items-center justify-center">
+    <div id="loading" class="flex-1 flex items-center justify-center" role="status" aria-live="polite">
         <div class="text-center">
-            <div class="animate-spin w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full mx-auto mb-4"></div>
+            <div class="animate-spin w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full mx-auto mb-4" aria-hidden="true"></div>
             <p class="theme-text-secondary">Wczytywanie pytań...</p>
         </div>
     </div>
 
     <!-- Game -->
-    <div id="game" class="flex-1 flex flex-col items-center px-4 py-8 hidden">
+    <main id="game" class="flex-1 flex flex-col items-center px-4 py-8 hidden" aria-label="Gra quizowa">
         <!-- Stats -->
         <div class="w-full max-w-3xl flex items-center justify-between mb-6 text-sm theme-text-secondary">
             <span>ID: <span id="questionId" class="theme-text-primary font-semibold">-</span></span>
-            <span>Wynik: <span id="score" class="text-green-600 font-semibold">0</span></span>
+            <span>Wynik: <span id="score" class="text-green-600 font-semibold" aria-live="polite">0</span></span>
         </div>
 
         <!-- Timer bar -->
-        <div class="w-full max-w-3xl h-1.5 theme-timer-track rounded-full mb-8 overflow-hidden">
+        <div class="w-full max-w-3xl h-1.5 theme-timer-track rounded-full mb-8 overflow-hidden" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-label="Pozostały czas">
             <div id="timerBar" class="timer-bar h-full bg-blue-500 rounded-full" style="width: 100%"></div>
         </div>
 
@@ -63,17 +63,19 @@
         </div>
 
         <!-- Answer boxes -->
-        <div id="answerArea" class="w-full max-w-3xl flex flex-wrap gap-1.5 justify-center mb-6 min-h-[3rem]"></div>
+        <div id="answerArea" class="w-full max-w-3xl flex flex-wrap gap-1.5 justify-center mb-6 min-h-[3rem]" aria-live="polite" aria-label="Litery odpowiedzi"></div>
 
         <!-- Hint: how many letters revealed -->
-        <p id="hintText" class="theme-text-muted text-sm mb-8"></p>
+        <p id="hintText" class="theme-text-muted text-sm mb-8" aria-live="polite"></p>
 
         <!-- Input -->
         <div class="w-full max-w-3xl flex flex-col gap-3">
+            <label for="answerInput" class="sr-only">Wpisz odpowiedź</label>
             <input id="answerInput"
                    type="text"
                    placeholder="Wpisz odpowiedź..."
                    autocomplete="off"
+                   aria-describedby="hintText"
                    class="w-full theme-input rounded-xl px-5 py-3 text-lg placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition border">
             <button id="submitBtn"
                     class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold px-6 py-3 rounded-xl transition cursor-pointer">
@@ -87,12 +89,12 @@
                 Zgłoś to pytanie do usunięcia
             </button>
         </div>
-    </div>
+    </main>
 
     <!-- Report confirmation overlay -->
-    <div id="reportOverlay" class="fixed inset-0 flex items-center justify-center z-50 hidden" style="background-color: rgba(0,0,0,0.6);">
+    <div id="reportOverlay" class="fixed inset-0 flex items-center justify-center z-50 hidden" style="background-color: rgba(0,0,0,0.6);" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
         <div class="theme-card rounded-xl p-8 shadow-xl border text-center max-w-sm mx-4">
-            <p class="text-xl font-bold theme-text-primary mb-2">Zgłoś pytanie</p>
+            <p id="reportTitle" class="text-xl font-bold theme-text-primary mb-2">Zgłoś pytanie</p>
             <p class="theme-text-secondary mb-4">Pytanie ID: <span id="reportQuestionId" class="font-semibold"></span></p>
             <p class="theme-text-secondary mb-6">Czy na pewno chcesz zgłosić to pytanie do usunięcia?</p>
             <div class="flex flex-col gap-3">
@@ -118,9 +120,9 @@
     </footer>
 
     <!-- AFK check -->
-    <div id="afkOverlay" class="fixed inset-0 flex items-center justify-center z-50 hidden" style="background-color: rgba(0,0,0,0.6);">
+    <div id="afkOverlay" class="fixed inset-0 flex items-center justify-center z-50 hidden" style="background-color: rgba(0,0,0,0.6);" role="dialog" aria-modal="true" aria-labelledby="afkTitle">
         <div class="theme-card rounded-xl p-8 shadow-xl border text-center max-w-sm mx-4">
-            <p class="text-2xl font-bold theme-text-primary mb-4">Czy nadal grasz?</p>
+            <p id="afkTitle" class="text-2xl font-bold theme-text-primary mb-4">Czy nadal grasz?</p>
             <p class="theme-text-secondary mb-6">Nie odpowiedziałeś na 5 pytań z rzędu.</p>
             <button id="afkResume"
                     class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold px-6 py-3 rounded-xl transition">
@@ -139,8 +141,12 @@
         if (saved === 'dark') {
             body.classList.add('dark');
             toggle.innerHTML = '&#9728;';
+            toggle.setAttribute('aria-pressed', 'true');
+            toggle.setAttribute('aria-label', 'Zmień na jasny motyw');
         } else {
             toggle.innerHTML = '&#9790;';
+            toggle.setAttribute('aria-pressed', 'false');
+            toggle.setAttribute('aria-label', 'Zmień na ciemny motyw');
         }
 
         toggle.addEventListener('click', function() {
@@ -148,6 +154,8 @@
             var isDark = body.classList.contains('dark');
             localStorage.setItem('theme', isDark ? 'dark' : 'light');
             toggle.innerHTML = isDark ? '&#9728;' : '&#9790;';
+            toggle.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+            toggle.setAttribute('aria-label', isDark ? 'Zmień na jasny motyw' : 'Zmień na ciemny motyw');
         });
     })();
 

@@ -124,6 +124,7 @@
             var box = document.createElement('div');
             box.className = 'letter-box';
             box.setAttribute('data-index', i);
+            box.setAttribute('aria-hidden', 'true');
 
             if (c.ch === ' ')       addClass(box, 'space');
             else if (c.guessed)   { addClass(box, 'correct');  box.textContent = c.ch; }
@@ -138,6 +139,8 @@
         var left = countUnrevealed();
         var now = total ? (left / total) * 100 : 0;
         var next = total ? Math.max(0, (left - 1) / total) * 100 : 0;
+
+        dom.timerBar.parentElement.setAttribute('aria-valuenow', Math.round(next));
 
         dom.timerBar.className = 'timer-bar h-full bg-blue-500 rounded-full no-transition';
         dom.timerBar.style.width = now + '%';
