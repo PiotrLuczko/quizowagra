@@ -186,6 +186,11 @@ body.dark .letter-box.revealed { background: #2563eb; border-color: #2563eb; col
 }
 
 .timer-bar {
-    -webkit-transition: width 0.5s linear;
-    transition: width 0.5s linear;
+    -webkit-transition: width 15s linear;
+    transition: width 15s linear;
+}
+
+.timer-bar.no-transition {
+    -webkit-transition: none;
+    transition: none;
 }

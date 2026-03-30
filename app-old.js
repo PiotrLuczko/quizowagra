@@ -2,12 +2,12 @@
     "use strict";
 
     var questions = [];
-    var currentIndex = 0;
+    var currentIndex = parseInt(localStorage.getItem('currentIndex')) || 0;
     var currentAnswer = '';
     var answerChars = [];
     var revealTimer = null;
     var revealCount = 0;
-    var score = 0;
+    var score = parseInt(localStorage.getItem('score')) || 0;
     var locked = false;
     var unansweredCount = 0;
     var AFK_THRESHOLD = 5;
@@ -15,6 +15,11 @@
     var REVEAL_INTERVAL = 15000;
     var WRONG_DISPLAY_MS = 2000;
     var NEXT_QUESTION_DELAY = 3000;
+
+    function saveProgress() {
+        localStorage.setItem('score', score);
+        localStorage.setItem('currentIndex', currentIndex);
+    }
 
     var loadingEl = document.getElementById('loading');
     var gameEl = document.getElementById('game');
@@ -87,6 +92,7 @@
                 shuffle(questions);
                 addClass(loadingEl, 'hidden');
                 removeClass(gameEl, 'hidden');
+                scoreEl.textContent = score;
                 startQuestion();
             }
         };
@@ -134,6 +140,7 @@
         if (currentIndex >= questions.length) {
             shuffle(questions);
             currentIndex = 0;
+            saveProgress();
         }
 
         locked = false;
@@ -180,8 +187,14 @@
                 }
             }
         }
-        var pct = totalLetters > 0 ? (unrevealed / totalLetters) * 100 : 0;
-        timerBarEl.style.width = pct + '%';
+        var currentPct = totalLetters > 0 ? (unrevealed / totalLetters) * 100 : 0;
+        var nextPct = totalLetters > 0 ? Math.max(0, (unrevealed - 1) / totalLetters) * 100 : 0;
+
+        timerBarEl.className = 'timer-bar h-full bg-blue-500 rounded-full no-transition';
+        timerBarEl.style.width = currentPct + '%';
+        timerBarEl.offsetWidth;
+        timerBarEl.className = 'timer-bar h-full bg-blue-500 rounded-full';
+        timerBarEl.style.width = nextPct + '%';
     }
 
     function revealRandomLetter() {
@@ -237,6 +250,7 @@
 
         setTimeout(function() {
             currentIndex++;
+            saveProgress();
             if (unansweredCount >= AFK_THRESHOLD) {
                 showAfk();
             } else {
@@ -267,6 +281,7 @@
             score++;
             unansweredCount = 0;
             scoreEl.textContent = score;
+            saveProgress();
 
             var i;
             for (i = 0; i < answerChars.length; i++) {
@@ -284,6 +299,7 @@
 
             setTimeout(function() {
                 currentIndex++;
+                saveProgress();
                 startQuestion();
             }, NEXT_QUESTION_DELAY);
             return;
@@ -296,6 +312,12 @@
         var inputIdx = 0;
         for (var j = 0; j < answerChars.length && inputIdx < inputChars.length; j++) {
             if (answerChars[j].char === ' ') continue;
+
+            // Skip spaces in user input
+            while (inputIdx < inputChars.length && inputChars[inputIdx] === ' ') {
+                inputIdx++;
+            }
+            if (inputIdx >= inputChars.length) break;
 
             if (!answerChars[j].guessed && !answerChars[j].revealed) {
                 if (inputChars[inputIdx].toLowerCase() === answerChars[j].char.toLowerCase()) {
@@ -345,12 +367,14 @@
             score++;
             unansweredCount = 0;
             scoreEl.textContent = score;
+            saveProgress();
             forEachSelector('.letter-box:not(.space)', function(box) {
                 addClass(box, 'correct');
             });
             hintTextEl.textContent = 'Brawo! Poprawna odpowiedź!';
             setTimeout(function() {
                 currentIndex++;
+                saveProgress();
                 startQuestion();
             }, NEXT_QUESTION_DELAY);
         }

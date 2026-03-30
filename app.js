@@ -1,11 +1,11 @@
 (function() {
     let questions = [];
-    let currentIndex = 0;
+    let currentIndex = parseInt(localStorage.getItem('currentIndex')) || 0;
     let currentAnswer = '';
     let answerChars = [];   // array of {char, revealed, guessed}
     let revealTimer = null;
     let revealCount = 0;
-    let score = 0;
+    let score = parseInt(localStorage.getItem('score')) || 0;
     let locked = false;     // prevent input during transitions
     let unansweredCount = 0;
     const AFK_THRESHOLD = 5;
@@ -13,6 +13,11 @@
     const REVEAL_INTERVAL = 15000; // 15 seconds
     const WRONG_DISPLAY_MS = 2000;
     const NEXT_QUESTION_DELAY = 3000;
+
+    function saveProgress() {
+        localStorage.setItem('score', score);
+        localStorage.setItem('currentIndex', currentIndex);
+    }
 
     // DOM elements
     const loadingEl = document.getElementById('loading');
@@ -61,6 +66,7 @@
         shuffle(questions);
         loadingEl.classList.add('hidden');
         gameEl.classList.remove('hidden');
+        scoreEl.textContent = score;
         startQuestion();
     }
 
@@ -98,6 +104,7 @@
             // Reshuffle and restart
             shuffle(questions);
             currentIndex = 0;
+            saveProgress();
         }
 
         locked = false;
@@ -130,11 +137,19 @@
         }, REVEAL_INTERVAL);
     }
 
-    function updateTimerBar() {
+    function updateTimerBar(animate) {
         const totalLetters = answerChars.filter(c => c.char !== ' ').length;
         const unrevealed = answerChars.filter(c => c.char !== ' ' && !c.revealed && !c.guessed).length;
-        const pct = totalLetters > 0 ? (unrevealed / totalLetters) * 100 : 0;
-        timerBarEl.style.width = pct + '%';
+        const currentPct = totalLetters > 0 ? (unrevealed / totalLetters) * 100 : 0;
+        const nextPct = totalLetters > 0 ? Math.max(0, (unrevealed - 1) / totalLetters) * 100 : 0;
+
+        // Snap to current value instantly, then animate toward the next step
+        timerBarEl.classList.add('no-transition');
+        timerBarEl.style.width = currentPct + '%';
+        // Force reflow so the snap takes effect before we animate
+        timerBarEl.offsetWidth;
+        timerBarEl.classList.remove('no-transition');
+        timerBarEl.style.width = nextPct + '%';
     }
 
     // Reveal one random unrevealed letter
@@ -188,6 +203,7 @@
 
         setTimeout(() => {
             currentIndex++;
+            saveProgress();
             if (unansweredCount >= AFK_THRESHOLD) {
                 showAfk();
             } else {
@@ -220,6 +236,7 @@
             score++;
             unansweredCount = 0;
             scoreEl.textContent = score;
+            saveProgress();
 
             // Mark all as correct
             answerChars.forEach(item => {
@@ -237,6 +254,7 @@
 
             setTimeout(() => {
                 currentIndex++;
+                saveProgress();
                 startQuestion();
             }, NEXT_QUESTION_DELAY);
             return;
@@ -252,7 +270,13 @@
         // Only check up to the length of user input
         let inputIdx = 0;
         for (let i = 0; i < answerChars.length && inputIdx < inputChars.length; i++) {
-            if (answerChars[i].char === ' ') continue; // skip spaces
+            if (answerChars[i].char === ' ') continue; // skip spaces in answer
+
+            // Skip spaces in user input
+            while (inputIdx < inputChars.length && inputChars[inputIdx] === ' ') {
+                inputIdx++;
+            }
+            if (inputIdx >= inputChars.length) break;
 
             if (!answerChars[i].guessed && !answerChars[i].revealed) {
                 if (inputChars[inputIdx].toLowerCase() === answerChars[i].char.toLowerCase()) {
@@ -289,12 +313,14 @@
                 score++;
                 unansweredCount = 0;
                 scoreEl.textContent = score;
+                saveProgress();
                 document.querySelectorAll('.letter-box:not(.space)').forEach(box => {
                     box.classList.add('correct');
                 });
                 hintTextEl.textContent = 'Brawo! Poprawna odpowiedź!';
                 setTimeout(() => {
                     currentIndex++;
+                    saveProgress();
                     startQuestion();
                 }, NEXT_QUESTION_DELAY);
             }
