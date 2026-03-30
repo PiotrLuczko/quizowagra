@@ -10,8 +10,8 @@
     --border-card: #e5e7eb;
     --border-input: #d1d5db;
     --text-primary: #1f2937;
-    --text-secondary: #6b7280;
-    --text-muted: #9ca3af;
+    --text-secondary: #4b5563;
+    --text-muted: #4b5563;
     --timer-track: #e5e7eb;
     --box-bg: #ffffff;
     --box-border: #6b7280;
@@ -27,8 +27,8 @@ body.dark {
     --border-card: #374151;
     --border-input: #4b5563;
     --text-primary: #f9fafb;
-    --text-secondary: #9ca3af;
-    --text-muted: #6b7280;
+    --text-secondary: #d1d5db;
+    --text-muted: #9ca3af;
     --timer-track: #374151;
     --box-bg: #1f2937;
     --box-border: #6b7280;
@@ -69,8 +69,8 @@ body {
 }
 
 .theme-text-primary { color: #1f2937; color: var(--text-primary); }
-.theme-text-secondary { color: #6b7280; color: var(--text-secondary); }
-.theme-text-muted { color: #9ca3af; color: var(--text-muted); }
+.theme-text-secondary { color: #4b5563; color: var(--text-secondary); }
+.theme-text-muted { color: #4b5563; color: var(--text-muted); }
 .theme-timer-track { background-color: #e5e7eb; background-color: var(--timer-track); }
 
 /* Theme toggle button */
@@ -155,8 +155,8 @@ body.dark .theme-nav { background-color: #1f2937; border-color: #374151; }
 body.dark .theme-card { background-color: #1f2937; border-color: #374151; }
 body.dark .theme-input { background-color: #1f2937; border-color: #4b5563; color: #f9fafb; }
 body.dark .theme-text-primary { color: #f9fafb; }
-body.dark .theme-text-secondary { color: #9ca3af; }
-body.dark .theme-text-muted { color: #6b7280; }
+body.dark .theme-text-secondary { color: #d1d5db; }
+body.dark .theme-text-muted { color: #9ca3af; }
 body.dark .theme-timer-track { background-color: #374151; }
 body.dark .theme-toggle { border-color: #4b5563; }
 body.dark .theme-toggle:hover { background-color: #374151; }

@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quizowa gra</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self' https://cdn.jsdelivr.net;">
+    <meta name="description" content="Quizowa gra - zgaduj odpowiedzi litera po literze zanim czas się skończy. Sprawdź swoją wiedzę!">
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="style.css">
@@ -149,11 +151,12 @@
         });
     })();
 
-    // Load app script
+    // Load app script — use modern app.js if browser supports ES6+, fallback to app-old.js
     (function() {
         var s = document.createElement('script');
-        try { new Function('async function t(){}; let x=1; const y=`${x}`; [x,y]=[y,x];')(); s.src = 'app.js'; }
-        catch(e) { s.src = 'app-old.js'; }
+        s.src = typeof Promise !== 'undefined' && typeof fetch !== 'undefined' && typeof Symbol !== 'undefined'
+            ? 'app.js'
+            : 'app-old.js';
         document.body.appendChild(s);
     })();
     </script>
