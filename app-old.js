@@ -18,8 +18,7 @@
 
     var loadingEl = document.getElementById('loading');
     var gameEl = document.getElementById('game');
-    var questionNumEl = document.getElementById('questionNum');
-    var totalQuestionsEl = document.getElementById('totalQuestions');
+    var questionIdEl = document.getElementById('questionId');
     var scoreEl = document.getElementById('score');
     var timerBarEl = document.getElementById('timerBar');
     var questionTextEl = document.getElementById('questionText');
@@ -29,9 +28,16 @@
     var submitBtnEl = document.getElementById('submitBtn');
     var afkOverlayEl = document.getElementById('afkOverlay');
     var afkResumeEl = document.getElementById('afkResume');
+    var reportBtnEl = document.getElementById('reportBtn');
+    var reportOverlayEl = document.getElementById('reportOverlay');
+    var reportQuestionIdEl = document.getElementById('reportQuestionId');
+    var reportConfirmEl = document.getElementById('reportConfirm');
+    var reportCancelEl = document.getElementById('reportCancel');
 
-    function decode(b64) {
-        return decodeURIComponent(escape(atob(b64)));
+    function decrypt(ciphertext, questionId) {
+        var passphrase = 'Quizowagra' + questionId;
+        var decrypted = CryptoJS.AES.decrypt(ciphertext, passphrase);
+        return decrypted.toString(CryptoJS.enc.Utf8);
     }
 
     function shuffle(arr) {
@@ -79,7 +85,6 @@
             if (xhr.readyState === 4 && xhr.status === 200) {
                 questions = JSON.parse(xhr.responseText);
                 shuffle(questions);
-                totalQuestionsEl.textContent = questions.length;
                 addClass(loadingEl, 'hidden');
                 removeClass(gameEl, 'hidden');
                 startQuestion();
@@ -133,7 +138,7 @@
 
         locked = false;
         var q = questions[currentIndex];
-        currentAnswer = decode(q.a);
+        currentAnswer = decrypt(q.a, q.i);
 
         answerChars = [];
         var chars = currentAnswer.split('');
@@ -145,8 +150,8 @@
             });
         }
 
-        questionNumEl.textContent = currentIndex + 1;
-        questionTextEl.textContent = decode(q.q);
+        questionIdEl.textContent = q.i;
+        questionTextEl.textContent = decrypt(q.q, q.i);
         answerInputEl.value = '';
         answerInputEl.focus();
 
@@ -369,6 +374,32 @@
 
     afkResumeEl.addEventListener('click', function() {
         resumeFromAfk();
+    });
+
+    reportBtnEl.addEventListener('click', function() {
+        if (currentIndex < questions.length) {
+            reportQuestionIdEl.textContent = questions[currentIndex].i;
+            removeClass(reportOverlayEl, 'hidden');
+        }
+    });
+
+    reportCancelEl.addEventListener('click', function() {
+        addClass(reportOverlayEl, 'hidden');
+    });
+
+    reportConfirmEl.addEventListener('click', function() {
+        var qId = questions[currentIndex].i;
+        var reported = JSON.parse(localStorage.getItem('reportedQuestions') || '[]');
+        var found = false;
+        for (var i = 0; i < reported.length; i++) {
+            if (reported[i] === qId) { found = true; break; }
+        }
+        if (!found) {
+            reported.push(qId);
+            localStorage.setItem('reportedQuestions', JSON.stringify(reported));
+        }
+        addClass(reportOverlayEl, 'hidden');
+        hintTextEl.textContent = 'Pytanie zostalo zgloszone. Dziekujemy!';
     });
 
     loadQuestions();

@@ -7,6 +7,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
     <script>
         // Apply saved theme before paint to prevent flash
         (function() {
@@ -44,7 +45,7 @@
     <div id="game" class="flex-1 flex flex-col items-center px-4 py-8 hidden">
         <!-- Stats -->
         <div class="w-full max-w-3xl flex items-center justify-between mb-6 text-sm theme-text-secondary">
-            <span>Pytanie <span id="questionNum" class="theme-text-primary font-semibold">1</span> / <span id="totalQuestions" class="theme-text-primary">0</span></span>
+            <span>ID: <span id="questionId" class="theme-text-primary font-semibold">-</span></span>
             <span>Wynik: <span id="score" class="text-green-600 font-semibold">0</span></span>
         </div>
 
@@ -73,11 +74,46 @@
                    autocomplete="off"
                    class="w-full theme-input rounded-xl px-5 py-3 text-lg placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition border">
             <button id="submitBtn"
-                    class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold px-6 py-3 rounded-xl transition">
+                    class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold px-6 py-3 rounded-xl transition cursor-pointer">
                 Sprawdź
             </button>
         </div>
+
+        <!-- Report button -->
+        <div class="w-full max-w-3xl mt-6 text-center">
+            <button id="reportBtn" class="text-sm theme-text-muted underline hover:text-red-500 transition cursor-pointer">
+                Zgłoś to pytanie do usunięcia
+            </button>
+        </div>
     </div>
+
+    <!-- Report confirmation overlay -->
+    <div id="reportOverlay" class="fixed inset-0 flex items-center justify-center z-50 hidden" style="background-color: rgba(0,0,0,0.6);">
+        <div class="theme-card rounded-xl p-8 shadow-xl border text-center max-w-sm mx-4">
+            <p class="text-xl font-bold theme-text-primary mb-2">Zgłoś pytanie</p>
+            <p class="theme-text-secondary mb-4">Pytanie ID: <span id="reportQuestionId" class="font-semibold"></span></p>
+            <p class="theme-text-secondary mb-6">Czy na pewno chcesz zgłosić to pytanie do usunięcia?</p>
+            <div class="flex flex-col gap-3">
+                <button id="reportConfirm"
+                        class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold px-6 py-3 rounded-xl transition">
+                    Zgłoś
+                </button>
+                <button id="reportCancel"
+                        class="w-full theme-input border font-semibold px-6 py-3 rounded-xl transition">
+                    Anuluj
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Disclaimer footer -->
+    <footer class="theme-nav border-t px-4 py-4 text-center shrink-0">
+        <p class="text-xs theme-text-muted leading-relaxed max-w-2xl mx-auto">
+            Pytania i odpowiedzi zostały stworzone przez użytkowników serwera IRC i nie są moderowane przez administrację strony.
+            Nie ponosimy odpowiedzialności za ich treść.
+            Jeśli uważasz, że pytanie jest nieodpowiednie, możesz je zgłosić do usunięcia korzystając z przycisku pod pytaniem.
+        </p>
+    </footer>
 
     <!-- AFK check -->
     <div id="afkOverlay" class="fixed inset-0 flex items-center justify-center z-50 hidden" style="background-color: rgba(0,0,0,0.6);">

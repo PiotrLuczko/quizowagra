@@ -17,8 +17,7 @@
     // DOM elements
     const loadingEl = document.getElementById('loading');
     const gameEl = document.getElementById('game');
-    const questionNumEl = document.getElementById('questionNum');
-    const totalQuestionsEl = document.getElementById('totalQuestions');
+    const questionIdEl = document.getElementById('questionId');
     const scoreEl = document.getElementById('score');
     const timerBarEl = document.getElementById('timerBar');
     const questionTextEl = document.getElementById('questionText');
@@ -28,10 +27,17 @@
     const submitBtnEl = document.getElementById('submitBtn');
     const afkOverlayEl = document.getElementById('afkOverlay');
     const afkResumeEl = document.getElementById('afkResume');
+    const reportBtnEl = document.getElementById('reportBtn');
+    const reportOverlayEl = document.getElementById('reportOverlay');
+    const reportQuestionIdEl = document.getElementById('reportQuestionId');
+    const reportConfirmEl = document.getElementById('reportConfirm');
+    const reportCancelEl = document.getElementById('reportCancel');
 
-    // Decode base64
-    function decode(b64) {
-        return decodeURIComponent(escape(atob(b64)));
+    // Decrypt AES (OpenSSL-compatible, CryptoJS default)
+    function decrypt(ciphertext, questionId) {
+        const passphrase = 'Quizowagra' + questionId;
+        const decrypted = CryptoJS.AES.decrypt(ciphertext, passphrase);
+        return decrypted.toString(CryptoJS.enc.Utf8);
     }
 
     // Shuffle array (Fisher-Yates)
@@ -53,7 +59,6 @@
         const resp = await fetch('questions.json');
         questions = await resp.json();
         shuffle(questions);
-        totalQuestionsEl.textContent = questions.length;
         loadingEl.classList.add('hidden');
         gameEl.classList.remove('hidden');
         startQuestion();
@@ -97,7 +102,7 @@
 
         locked = false;
         const q = questions[currentIndex];
-        currentAnswer = decode(q.a);
+        currentAnswer = decrypt(q.a, q.i);
 
         answerChars = currentAnswer.split('').map(ch => ({
             char: ch,
@@ -105,8 +110,8 @@
             guessed: false
         }));
 
-        questionNumEl.textContent = currentIndex + 1;
-        questionTextEl.textContent = decode(q.q);
+        questionIdEl.textContent = q.i;
+        questionTextEl.textContent = decrypt(q.q, q.i);
         answerInputEl.value = '';
         answerInputEl.focus();
 
@@ -316,6 +321,29 @@
 
     afkResumeEl.addEventListener('click', () => {
         resumeFromAfk();
+    });
+
+    // Report question
+    reportBtnEl.addEventListener('click', () => {
+        if (currentIndex < questions.length) {
+            reportQuestionIdEl.textContent = questions[currentIndex].i;
+            reportOverlayEl.classList.remove('hidden');
+        }
+    });
+
+    reportCancelEl.addEventListener('click', () => {
+        reportOverlayEl.classList.add('hidden');
+    });
+
+    reportConfirmEl.addEventListener('click', () => {
+        const qId = questions[currentIndex].i;
+        let reported = JSON.parse(localStorage.getItem('reportedQuestions') || '[]');
+        if (reported.indexOf(qId) === -1) {
+            reported.push(qId);
+            localStorage.setItem('reportedQuestions', JSON.stringify(reported));
+        }
+        reportOverlayEl.classList.add('hidden');
+        hintTextEl.textContent = 'Pytanie zostało zgłoszone. Dziękujemy!';
     });
 
     // Start
