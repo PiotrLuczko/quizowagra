@@ -13,8 +13,12 @@ var QUESTIONS_PLAIN = [
     { i: 3, q: 'Dwa slowa', a: 'jan kowalski' }
 ];
 
+var _k = [81,117,105,122,111,119,97,103,114,97];
+function passphrase(id) {
+    return CryptoJS.SHA256(String.fromCharCode.apply(null, _k) + id).toString();
+}
 function encrypt(text, id) {
-    return CryptoJS.AES.encrypt(text, 'Quizowagra' + id).toString();
+    return CryptoJS.AES.encrypt(text, passphrase(id)).toString();
 }
 
 var QUESTIONS_ENC = QUESTIONS_PLAIN.map(function (q) {

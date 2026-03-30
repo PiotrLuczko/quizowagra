@@ -38,8 +38,14 @@
         localStorage.setItem('currentIndex', idx);
     }
 
+    var _k = [81,117,105,122,111,119,97,103,114,97]; // key parts
+    function _p(id) {
+        var s = '';
+        for (var i = 0; i < _k.length; i++) s += String.fromCharCode(_k[i]);
+        return CryptoJS.SHA256(s + id).toString();
+    }
     function decrypt(cipher, id) {
-        return CryptoJS.AES.decrypt(cipher, 'Quizowagra' + id)
+        return CryptoJS.AES.decrypt(cipher, _p(id))
             .toString(CryptoJS.enc.Utf8);
     }
 
