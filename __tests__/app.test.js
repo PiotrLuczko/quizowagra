@@ -2,6 +2,7 @@ import { describe, test, expect, vi, afterEach } from 'vitest';
 import CryptoJS from 'crypto-js';
 import fs from 'fs';
 import path from 'path';
+import vm from 'vm';
 import { fileURLToPath } from 'url';
 
 var __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -74,8 +75,9 @@ function setup() {
 
 function loadApp(file, useFakeTimers) {
     if (useFakeTimers) vi.useFakeTimers();
-    var code = fs.readFileSync(path.join(__dirname, '..', 'public_html', file), 'utf8');
-    eval(code);
+    var filePath = path.join(__dirname, '..', 'public_html', file);
+    var code = fs.readFileSync(filePath, 'utf8');
+    vm.runInThisContext(code, { filename: filePath });
     // app.js uses fetch (async) — flush microtasks + setTimeout(0)
     // app-old.js uses XHR (sync in our mock) but still needs a tick
     if (useFakeTimers) return vi.advanceTimersByTimeAsync(1);
