@@ -6,10 +6,10 @@
     <title>Quizowa gra</title>
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self' https://cdn.jsdelivr.net;">
     <meta name="description" content="Quizowa gra - zgaduj odpowiedzi litera po literze zanim czas się skończy. Sprawdź swoją wiedzę!">
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.2.2" integrity="sha384-qKt1F1k7v69ebd7q6Na1d2FGVMI+43GgA5hpfz7i+zDfrz8rIjXYu7majL1fXSeS" crossorigin="anonymous"></script>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="style.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js" integrity="sha384-mgWScxWVKP8F7PBbpNp7i/aSb17kN0LcifBpahAplF3Mn0GR4/u1oMpWIm2rD8yY" crossorigin="anonymous"></script>
     <script>
         // Apply saved theme before paint to prevent flash
         (function() {
@@ -28,7 +28,7 @@
         <div class="flex items-center gap-3">
             <button id="themeToggle" class="theme-toggle" title="Zmień motyw">&#9790;</button>
             <a href="https://app.simpleircclient.com/?server=pirc.pl&channel=#quizowagra"
-               target="_blank"
+               target="_blank" rel="noopener noreferrer"
                class="text-sm bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition">
                 Graj na serwerze IRC
             </a>

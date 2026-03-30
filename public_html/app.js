@@ -283,9 +283,12 @@
     fetch('questions.json').then(function (r) { return r.json(); }).then(function (data) {
         questions = data;
         shuffle(questions);
+        if (idx >= questions.length) idx = 0;
         dom.loading.classList.add('hidden');
         dom.game.classList.remove('hidden');
         dom.score.textContent = score;
         nextQuestion();
+    }).catch(function () {
+        dom.hint.textContent = 'Nie udało się załadować pytań. Odśwież stronę.';
     });
 })();

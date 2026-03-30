@@ -335,13 +335,18 @@
     var xhr = new XMLHttpRequest();
     xhr.open('GET', 'questions.json', true);
     xhr.onreadystatechange = function () {
-        if (xhr.readyState === 4 && xhr.status === 200) {
-            questions = JSON.parse(xhr.responseText);
-            shuffle(questions);
-            addClass(dom.loading, 'hidden');
-            removeClass(dom.game, 'hidden');
-            dom.score.textContent = score;
-            nextQuestion();
+        if (xhr.readyState === 4) {
+            if (xhr.status === 200) {
+                questions = JSON.parse(xhr.responseText);
+                shuffle(questions);
+                if (idx >= questions.length) idx = 0;
+                addClass(dom.loading, 'hidden');
+                removeClass(dom.game, 'hidden');
+                dom.score.textContent = score;
+                nextQuestion();
+            } else {
+                dom.hint.textContent = 'Nie udało się załadować pytań. Odśwież stronę.';
+            }
         }
     };
     xhr.send();
