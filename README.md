@@ -11,6 +11,6 @@ Open `public_html/index.html` in a browser.
 ## Tests
 
 ```
-npm ci
-npm test
+pnpm install --frozen-lockfile
+pnpm test
 ```
