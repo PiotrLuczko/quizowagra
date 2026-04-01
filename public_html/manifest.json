@@ -1,0 +1,17 @@
+{
+    "name": "Quizowa gra",
+    "short_name": "Quizowagra",
+    "description": "Zgaduj odpowiedzi litera po literze zanim czas sie skonczy!",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#1e40af",
+    "theme_color": "#1e40af",
+    "icons": [
+        {
+            "src": "favicon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any"
+        }
+    ]
+}
