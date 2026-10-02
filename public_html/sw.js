@@ -1,11 +1,10 @@
-var CACHE_NAME = 'quizowagra-v1';
+var CACHE_NAME = 'quizowagra-v2';
 
 var ASSETS = [
     '/',
     '/index.html',
     '/style.css',
     '/app.js',
-    '/app-old.js',
     '/favicon.svg',
     '/questions.json',
     '/manifest.json',

@@ -60,21 +60,6 @@ function setup() {
             json: function () { return Promise.resolve(JSON.parse(JSON.stringify(QUESTIONS_ENC))); }
         });
     });
-
-    // mock XMLHttpRequest for app-old.js
-    global.XMLHttpRequest = vi.fn(function () {
-        var xhr = {
-            open: vi.fn(),
-            send: vi.fn(function () {
-                xhr.readyState = 4;
-                xhr.status = 200;
-                xhr.responseText = JSON.stringify(QUESTIONS_ENC);
-                if (xhr.onreadystatechange) xhr.onreadystatechange();
-            }),
-            onreadystatechange: null
-        };
-        return xhr;
-    });
 }
 
 function loadApp(file, useFakeTimers) {
@@ -83,7 +68,6 @@ function loadApp(file, useFakeTimers) {
     var code = fs.readFileSync(filePath, 'utf8');
     vm.runInThisContext(code, { filename: filePath });
     // app.js uses fetch (async) — flush microtasks + setTimeout(0)
-    // app-old.js uses XHR (sync in our mock) but still needs a tick
     if (useFakeTimers) return vi.advanceTimersByTimeAsync(1);
     return new Promise(function (r) { setTimeout(r, 0); });
 }
@@ -115,7 +99,7 @@ afterEach(function () {
     document.body.innerHTML = '';
 });
 
-var FILES = ['app.js', 'app-old.js'];
+var FILES = ['app.js'];
 
 FILES.forEach(function (file) {
     describe(file, function () {

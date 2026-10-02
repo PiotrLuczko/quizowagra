@@ -2,7 +2,7 @@
   "name": "quizowagra",
   "version": "1.0.0",
   "description": "",
-  "main": "app-old.js",
+  "main": "app.js",
   "scripts": {
     "test": "vitest run"
   },

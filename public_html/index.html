@@ -165,14 +165,7 @@
         navigator.serviceWorker.register('sw.js');
     }
 
-    // Load app script — use modern app.js if browser supports ES6+, fallback to app-old.js
-    (function() {
-        var s = document.createElement('script');
-        s.src = typeof Promise !== 'undefined' && typeof fetch !== 'undefined' && typeof Symbol !== 'undefined'
-            ? 'app.js'
-            : 'app-old.js';
-        document.body.appendChild(s);
-    })();
     </script>
+    <script src="app.js"></script>
 </body>
 </html>
