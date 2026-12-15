@@ -1,2 +1,4 @@
 node_modules
 docs/superpowers/
+# The question database with its authors' nicks: the site serves public_html/questions.json.
+quiz_questions.sqlite
